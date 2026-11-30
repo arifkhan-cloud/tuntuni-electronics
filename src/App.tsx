@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { ChevronDown, ChevronRight, House, Lightbulb, Menu, MessageCircle, PackageSearch, Search, ShoppingCart, Store, X } from 'lucide-react'
 import publishedInventory from './data/inventory.json'
 import publishedCategories from './data/categories.json'
 import businessConfig from './data/businessConfig'
@@ -10,6 +11,7 @@ import {
   formatPrice, toCsv, validateProducts,
 } from './utils/inventory'
 import './App.css'
+import './theme.css'
 
 const published = publishedInventory as Product[]
 const publishedCategoryData = publishedCategories as Category[]
@@ -61,13 +63,50 @@ function App() {
   const [importMessage, setImportMessage] = useState('')
   const [sessionImages, setSessionImages] = useState<Record<string, string>>({})
   const [automationSent, setAutomationSent] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [expandedMenu, setExpandedMenu] = useState<string | null>(null)
+  const [searchFocused, setSearchFocused] = useState(false)
 
   useEffect(() => {
     const update = () => setRoute(window.location.hash.slice(1) || '/')
     window.addEventListener('hashchange', update)
-    return () => window.removeEventListener('hashchange', update)
+    window.addEventListener('popstate', update)
+    return () => {
+      window.removeEventListener('hashchange', update)
+      window.removeEventListener('popstate', update)
+    }
   }, [])
   useEffect(() => writeWorking(CART_KEY, cart), [cart])
+  useEffect(() => {
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.querySelector<HTMLElement>('.mobile-drawer button')?.focus()
+    const handleDrawerKeys = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const drawer = document.querySelector<HTMLElement>('.mobile-drawer')
+      if (!drawer) return
+      const focusable = drawer.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleDrawerKeys)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleDrawerKeys)
+    }
+  }, [menuOpen])
 
   const adminRequested = route.startsWith('/admin')
   const previewRequested = route === '/preview' || route.startsWith('/preview/product/')
@@ -83,6 +122,10 @@ function App() {
     return product ? [{ product, quantity: line.quantity }] : []
   })
   const cartCount = cart.reduce((total, line) => total + line.quantity, 0)
+  const headerMatches = query.trim()
+    ? publicProducts.filter((product) => [product.name, product.sku, product.description, product.category, product.subcategory, ...product.tags]
+      .join(' ').toLowerCase().includes(query.trim().toLowerCase())).slice(0, 5)
+    : []
   const localChanges = JSON.stringify(workingProducts) !== JSON.stringify(published)
     || JSON.stringify(workingCategories) !== JSON.stringify(publishedCategoryData)
   const unsaved = JSON.stringify(workingProducts) !== JSON.stringify(savedProducts)
@@ -115,8 +158,20 @@ function App() {
   }, [publicProducts, query, filterCategory, filterSubcategory, filterAvailability, minPrice, maxPrice, sort])
 
   function navigate(path: string) {
-    window.location.hash = path
+    setMenuOpen(false)
+    setSearchFocused(false)
+    window.history.pushState(null, '', `#${path}`)
+    setRoute(path)
     window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  function navigateCategory(category: Category, subcategory = '') {
+    setFilterCategory(category.name)
+    setFilterSubcategory(subcategory)
+    setFilterAvailability('')
+    setMinPrice('')
+    setMaxPrice('')
+    setQuery('')
+    navigate('/catalog')
   }
   function setWorking(nextProducts: Product[], nextCategories = workingCategories) {
     const ids = new Set<string>()
@@ -230,27 +285,101 @@ function App() {
   }
 
   function header() {
+    const categoryMatches = query.trim()
+      ? publicCategories.flatMap((category) => [
+        ...(category.name.toLowerCase().includes(query.trim().toLowerCase()) ? [{ category, subcategory: '' }] : []),
+        ...category.subcategories.filter((subcategory) => subcategory.toLowerCase().includes(query.trim().toLowerCase()))
+          .map((subcategory) => ({ category, subcategory })),
+      ]).slice(0, 3)
+      : []
+    const searchMatches = searchFocused && query.trim().length > 0
     return <header className="site-header">
       <div className="header-inner">
-        <button className="brand" onClick={() => navigate('/')} aria-label="Tuntuni Electronics home"><img src={`${import.meta.env.BASE_URL}tuntuni-logo.svg`} alt="Tuntuni Electronics" /></button>
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="#/" onClick={(event) => { event.preventDefault(); navigate('/') }}>Home</a>
-          <a href="#/catalog" onClick={(event) => { event.preventDefault(); navigate('/catalog') }}>Catalog</a>
-          <a href="#/automation" onClick={(event) => { event.preventDefault(); navigate('/automation') }}>Custom solutions</a>
-        </nav>
-        <div className="header-actions">
-          <button className="button button-quiet" onClick={() => navigate('/cart')}><span>Cart</span><span className="cart-count">{cartCount}</span></button>
-          <a className="button button-whatsapp button-small" href={safeWhatsAppNumber ? `https://wa.me/${safeWhatsAppNumber}` : undefined} onClick={(event) => { if (!safeWhatsAppNumber) event.preventDefault() }} target="_blank" rel="noreferrer">WhatsApp</a>
+        <div className="header-top-row">
+          <button className="brand" onClick={() => navigate('/')} aria-label="Tuntuni Electronics home"><img src={`${import.meta.env.BASE_URL}tuntuni-logo-inverse.svg`} alt="Tuntuni Electronics" /></button>
+          <form className="header-search" role="search" onSubmit={(event) => { event.preventDefault(); setFilterCategory(''); setFilterSubcategory(''); setFilterAvailability(''); setMinPrice(''); setMaxPrice(''); setSearchFocused(false); navigate('/catalog') }}>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search products"
+              aria-autocomplete="list"
+              aria-expanded={searchMatches}
+              placeholder="Search products, categories or SKU"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)}
+            />
+            {query && <button className="search-clear" type="button" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => setQuery('')}><X size={16} /></button>}
+            <button type="submit" className="search-submit">Search</button>
+            {searchMatches && <div className="search-suggestions" role="listbox" aria-label="Search suggestions">
+              {headerMatches.map((product) => <button key={product.id} type="button" role="option" onMouseDown={(event) => event.preventDefault()} onClick={() => { setSearchFocused(false); navigate(`${previewRoute ? '/preview/product/' : '/product/'}${encodeURIComponent(product.id)}`) }}>
+                <PackageSearch size={17} /><span><b>{product.name}</b><small>{product.sku} · {product.category}</small></span><ChevronRight size={16} />
+              </button>)}
+              {categoryMatches.map(({ category, subcategory }) => <button key={`${category.id}-${subcategory}`} type="button" role="option" onMouseDown={(event) => event.preventDefault()} onClick={() => navigateCategory(category, subcategory)}>
+                <Store size={17} /><span><b>{subcategory || category.name}</b><small>{subcategory ? category.name : `${category.subcategories.length} product types`}</small></span><ChevronRight size={16} />
+              </button>)}
+              {headerMatches.length === 0 && categoryMatches.length === 0 && <p className="search-no-results">No matches yet. Try another product name or keyword.</p>}
+              <button type="submit" className="search-all" role="option" onMouseDown={(event) => event.preventDefault()}>View catalog results for “{query}” <ChevronRight size={15} /></button>
+            </div>}
+          </form>
+          <div className="header-actions">
+            <button className="header-cart" onClick={() => navigate('/cart')} aria-label={`Shopping cart, ${cartCount} items`}><ShoppingCart size={21} /><span className="cart-count">{cartCount}</span></button>
+            <a className="button button-whatsapp button-small header-whatsapp" href={safeWhatsAppNumber ? `https://wa.me/${safeWhatsAppNumber}` : undefined} onClick={(event) => { if (!safeWhatsAppNumber) event.preventDefault() }} target="_blank" rel="noreferrer">WhatsApp</a>
+            <button className="menu-toggle" onClick={() => setMenuOpen(true)} aria-label="Open navigation menu" aria-expanded={menuOpen}><Menu size={23} /></button>
+          </div>
         </div>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a className={route === '/' ? 'active' : ''} href="#/" onClick={(event) => { event.preventDefault(); navigate('/') }}>Home</a>
+          <a className={route === '/catalog' && !filterCategory ? 'active' : ''} href="#/catalog" onClick={(event) => { event.preventDefault(); setFilterCategory(''); setFilterSubcategory(''); setFilterAvailability(''); setMinPrice(''); setMaxPrice(''); setQuery(''); navigate('/catalog') }}>Shop all products</a>
+          <a className={filterCategory === 'Electronics' ? 'active' : ''} href="#/catalog" onClick={(event) => { event.preventDefault(); const category = publicCategories.find((item) => item.name === 'Electronics'); if (category) navigateCategory(category) }}>Electronics</a>
+          <a className={filterCategory === 'Smart Automation' ? 'active' : ''} href="#/catalog" onClick={(event) => { event.preventDefault(); const category = publicCategories.find((item) => item.name === 'Smart Automation'); if (category) navigateCategory(category) }}>Smart Automation</a>
+          <a className={route === '/automation' ? 'active' : ''} href="#/automation" onClick={(event) => { event.preventDefault(); navigate('/automation') }}>Custom solutions</a>
+        </nav>
       </div>
+      {menuOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setMenuOpen(false) }}>
+        <aside className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation">
+          <div className="drawer-heading"><img src={`${import.meta.env.BASE_URL}tuntuni-logo-inverse.svg`} alt="Tuntuni Electronics" /><button onClick={() => setMenuOpen(false)} aria-label="Close navigation menu"><X size={22} /></button></div>
+          <nav className="drawer-links" aria-label="Mobile navigation">
+            <button className={route === '/' ? 'active' : ''} onClick={() => navigate('/')}><House size={18} />Home</button>
+            {publicCategories.filter((category) => category.id !== 'custom-solutions').map((category) => <section key={category.id} className="drawer-group">
+              <button className={filterCategory === category.name ? 'active' : ''} aria-expanded={expandedMenu === category.id} onClick={() => setExpandedMenu(expandedMenu === category.id ? null : category.id)}>
+                {category.id === 'electronics' ? <PackageSearch size={18} /> : <Lightbulb size={18} />}
+                {category.name}{expandedMenu === category.id ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
+              </button>
+              {expandedMenu === category.id && <div className="drawer-submenu">
+                <button onClick={() => navigateCategory(category)}>All {category.name}</button>
+                {category.subcategories.map((subcategory) => <button key={subcategory} className={filterCategory === category.name && filterSubcategory === subcategory ? 'active' : ''} onClick={() => navigateCategory(category, subcategory)}>{subcategory}</button>)}
+              </div>}
+            </section>)}
+            <button className={route === '/automation' ? 'active' : ''} onClick={() => navigate('/automation')}><Lightbulb size={18} />Custom solutions</button>
+          </nav>
+          <button className="button button-primary drawer-contact" disabled={!safeWhatsAppNumber} onClick={() => { setMenuOpen(false); openWhatsApp(`Hello ${businessConfig.name}, I would like to know more about your electronics and smart automation solutions.`) }}><MessageCircle size={18} />Contact us</button>
+          <p className="drawer-note">Direct support from Tuntuni Electronics</p>
+        </aside>
+      </div>}
     </header>
   }
   function footer() {
+    const socials = Object.entries(businessConfig.socialLinks).filter(([, url]) => Boolean(url))
+    const electronics = publicCategories.find((category) => category.name === 'Electronics')
+    const automation = publicCategories.find((category) => category.name === 'Smart Automation')
     return <footer className="site-footer"><div className="footer-main">
-      <div className="footer-brand"><img className="footer-logo" src={`${import.meta.env.BASE_URL}tuntuni-logo.svg`} alt="Tuntuni Electronics" /><p>{businessConfig.description}</p></div>
-      <div><h4>Explore</h4><a href="#/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a><a href="#/catalog" onClick={(e) => { e.preventDefault(); navigate('/catalog') }}>Product catalog</a><a href="#/automation" onClick={(e) => { e.preventDefault(); navigate('/automation') }}>Custom solutions</a></div>
-      <div><h4>Get in touch</h4>{businessConfig.email && <a href={`mailto:${businessConfig.email}`}>{businessConfig.email}</a>}{businessConfig.address && <p>{businessConfig.address}</p>}{businessConfig.openingHours && <p>{businessConfig.openingHours}</p>}{!businessConfig.email && !businessConfig.address && <p>Contact details will be added soon.</p>}</div>
-    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} {businessConfig.name}. Product information is subject to confirmation.</span></div></footer>
+      <div className="footer-brand"><img className="footer-logo" src={`${import.meta.env.BASE_URL}tuntuni-logo-inverse.svg`} alt="Tuntuni Electronics" /><b className="footer-tagline">Technology that connects. Automation that simplifies.</b><p>Explore electronics, smart devices and intelligent automation solutions for everyday living.</p><button className="button button-primary footer-whatsapp" disabled={!safeWhatsAppNumber} onClick={() => openWhatsApp(`Hello ${businessConfig.name}, I would like to know more about your products and solutions.`)}><MessageCircle size={18} />Chat with us on WhatsApp</button></div>
+      <div className="footer-links"><h4>Quick links</h4><button onClick={() => { setFilterCategory(''); setFilterSubcategory(''); setFilterAvailability(''); setMinPrice(''); setMaxPrice(''); setQuery(''); navigate('/catalog') }}>All Products <ChevronRight size={16} /></button>{electronics && <button onClick={() => navigateCategory(electronics)}>Electronics <ChevronRight size={16} /></button>}{automation && <button onClick={() => navigateCategory(automation)}>Smart Automation <ChevronRight size={16} /></button>}<button onClick={() => navigate('/automation')}>Custom Solutions <ChevronRight size={16} /></button></div>
+      <div className="footer-contact"><h4>Contact</h4>{businessConfig.email && <a href={`mailto:${businessConfig.email}`}><span className="contact-label">Email</span><span className="contact-value">{businessConfig.email}</span></a>}{safeWhatsAppNumber && <a href={`https://wa.me/${safeWhatsAppNumber}?text=${encodeURIComponent(`Hello ${businessConfig.name}, I have an enquiry.`)}`} target="_blank" rel="noreferrer"><span className="contact-label">WhatsApp</span><span className="contact-value">Chat with our team</span></a>}{businessConfig.address && <p><span className="contact-label">Location</span><span className="contact-value">{businessConfig.address}</span></p>}{businessConfig.openingHours && <p><span className="contact-label">Hours</span><span className="contact-value">{businessConfig.openingHours}</span></p>}{socials.length > 0 && <div className="footer-socials" aria-label="Social media">{socials.map(([network, url]) => <a key={network} href={url} target="_blank" rel="noopener noreferrer" aria-label={network}>{network.slice(0, 1).toUpperCase()}</a>)}</div>}</div>
+    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} Tuntuni Electronics. Product information is subject to confirmation.</span></div></footer>
+  }
+  function mobileBottomNav() {
+    const shopActive = route === '/catalog' || route.startsWith('/product/')
+    const automationActive = route === '/catalog' && filterCategory === 'Smart Automation'
+    return <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation">
+      <button className={route === '/' ? 'active' : ''} onClick={() => navigate('/')} aria-current={route === '/' ? 'page' : undefined}><House size={20} /><span>Home</span></button>
+      <button className={shopActive && !automationActive ? 'active' : ''} onClick={() => { setFilterCategory(''); setFilterSubcategory(''); setFilterAvailability(''); setMinPrice(''); setMaxPrice(''); setQuery(''); navigate('/catalog') }} aria-current={shopActive && !automationActive ? 'page' : undefined}><Store size={20} /><span>Shop</span></button>
+      <button className={automationActive ? 'active' : ''} onClick={() => { const category = publicCategories.find((item) => item.name === 'Smart Automation'); if (category) navigateCategory(category); else navigate('/catalog') }} aria-current={automationActive ? 'page' : undefined}><Lightbulb size={20} /><span>Automation</span></button>
+      <button className={route === '/cart' ? 'active' : ''} onClick={() => navigate('/cart')} aria-current={route === '/cart' ? 'page' : undefined}><span className="bottom-cart-icon"><ShoppingCart size={20} />{cartCount > 0 && <i>{cartCount > 99 ? '99+' : cartCount}</i>}</span><span>Cart</span></button>
+      <button className={route === '/automation' ? 'active' : ''} onClick={() => navigate('/automation')} aria-current={route === '/automation' ? 'page' : undefined}><MessageCircle size={20} /><span>Enquire</span></button>
+    </nav>
   }
   function homePage() {
     const featured = publicProducts.filter((product) => product.featured).slice(0, 3)
@@ -424,7 +553,7 @@ function App() {
     const lowCount = workingProducts.filter((product) => product.stockQuantity !== null && product.stockQuantity > 0 && product.stockQuantity <= 5).length
     const adminNav = ['Overview', 'Products', 'Categories', 'Import / Export', 'Publishing guide', 'Business setup']
     const saveStatus = unsaved ? 'Unsaved changes' : localChanges ? adminTab === 'Import / Export' ? 'Export Ready' : 'Local working changes saved' : 'Published inventory'
-    return <main className="admin-shell"><aside className="admin-sidebar"><div className="admin-sidebar-title"><img src={`${import.meta.env.BASE_URL}tuntuni-icon.svg`} alt="" /><span><b>Inventory</b><small>LOCAL WORKSPACE</small></span></div><nav>{adminNav.map((tab, index) => <button className={adminTab === tab ? 'active' : ''} key={tab} onClick={() => { setAdminTab(tab); setEditor(null); setCategoryDraft(null) }}><span>{['◫', '▤', '◇', '⇅', '↗', '⚙'][index]}</span>{tab}</button>)}</nav><div className="admin-sidebar-bottom"><span className="local-only-icon">◉</span><b>Browser only</b><p>Edits are local to this device. Nothing is published automatically.</p><button className="button button-outline button-small button-wide" onClick={() => navigate('/')}>← View public site</button></div></aside><section className="admin-content"><div className="admin-topbar"><div><div className="eyebrow">TUNTUNI / INVENTORY WORKSPACE</div><h1>{adminTab}</h1></div><div className="admin-top-actions"><span className={`status-pill ${unsaved ? 'status-warn' : localChanges ? 'status-local' : ''}`}><i />{saveStatus}</span><button className="button button-primary button-small" onClick={saveWorking}>Save Working Inventory</button></div></div>
+    return <main className="admin-shell"><aside className="admin-sidebar"><div className="admin-sidebar-title"><img src={`${import.meta.env.BASE_URL}tuntuni-icon-inverse.svg`} alt="" /><span><b>Inventory</b><small>LOCAL WORKSPACE</small></span></div><nav>{adminNav.map((tab, index) => <button className={adminTab === tab ? 'active' : ''} key={tab} onClick={() => { setAdminTab(tab); setEditor(null); setCategoryDraft(null) }}><span>{['◫', '▤', '◇', '⇅', '↗', '⚙'][index]}</span>{tab}</button>)}</nav><div className="admin-sidebar-bottom"><span className="local-only-icon">◉</span><b>Browser only</b><p>Edits are local to this device. Nothing is published automatically.</p><button className="button button-outline button-small button-wide" onClick={() => navigate('/')}>← View public site</button></div></aside><section className="admin-content"><div className="admin-topbar"><div><div className="eyebrow">TUNTUNI / INVENTORY WORKSPACE</div><h1>{adminTab}</h1></div><div className="admin-top-actions"><span className={`status-pill ${unsaved ? 'status-warn' : localChanges ? 'status-local' : ''}`}><i />{saveStatus}</span><button className="button button-primary button-small" onClick={saveWorking}>Save Working Inventory</button></div></div>
       {!safeWhatsAppNumber && <div className="admin-alert"><b>WhatsApp booking is disabled.</b> Add the business number in the configuration file to enable booking links.</div>}
       {adminTab === 'Overview' && <><div className="dashboard-stats"><div><span>Total products</span><b>{workingProducts.length}</b><small>In the working catalog</small></div><div><span>Categories</span><b>{workingCategories.length}</b><small>Including custom solutions</small></div><div><span>Available</span><b>{availableCount}</b><small>Listed as available</small></div><div><span>Out of stock</span><b>{outCount}</b><small>Unavailable right now</small></div><div className="stat-attention"><span>Low stock</span><b>{lowCount}</b><small>Five units or fewer</small></div></div><div className="dashboard-content"><div className="dashboard-panel"><div className="panel-title"><div><h2>Recent products</h2><p>Quick access to your working inventory.</p></div><button className="text-link" onClick={() => setAdminTab('Products')}>View all →</button></div>{workingProducts.slice(0, 5).map((product) => <div className="mini-product" key={product.id}><span className="mini-product-mark">{product.image ? <img src={product.image} alt="" /> : 'TE'}</span><span><b>{product.name}</b><small>{product.sku} · {product.category}</small></span><strong>{money(product.discountPrice ?? product.price)}</strong></div>)}</div><div className="dashboard-panel dashboard-quick"><h2>Quick actions</h2><p>Keep your catalog accurate and ready to publish.</p><button className="quick-action" onClick={() => { startProductEditor(null); setAdminTab('Products') }}><span>＋</span><b>Add a product</b><small>Create a new catalog listing →</small></button><button className="quick-action" onClick={() => setAdminTab('Import / Export')}><span>⇅</span><b>Import inventory</b><small>Load products from a JSON or CSV file →</small></button><button className="quick-action" onClick={() => setAdminTab('Publishing guide')}><span>↗</span><b>Publish changes</b><small>See how to update the public catalog →</small></button></div></div><div className="publish-callout"><span className="callout-symbol">i</span><div><b>Remember: local edits are not public</b><p>Export your inventory and replace the JSON file in your repository. Push to GitHub to publish your changes.</p></div><button className="text-link" onClick={() => setAdminTab('Publishing guide')}>Publishing guide →</button></div></>}
       {adminTab === 'Products' && <div className="admin-panel"><div className="panel-title"><div><h2>Products <span className="count-chip">{workingProducts.length}</span></h2><p>Manage product details in your local working inventory.</p></div><button className="button button-primary button-small" onClick={() => startProductEditor(null)}>＋ Add product</button></div>{editor ? <form className="editor-form" onSubmit={saveProduct}><div className="editor-head"><h3>{workingProducts.some((product) => product.id === editor.id) ? 'Edit product' : 'Add product'}</h3><button type="button" className="text-link" onClick={() => setEditor(null)}>Close ×</button></div><div className="form-grid">
@@ -481,7 +610,7 @@ function App() {
         : route === '/automation' ? automationPage()
           : productId ? selectedProduct ? productPage(selectedProduct) : <main className="page-main empty-state"><h2>Product not found</h2><p>This product may have been removed from the published catalog.</p><button className="button button-primary" onClick={() => navigate('/catalog')}>Browse catalog</button></main>
             : homePage()
-  return <div className={adminRoute ? 'app app-admin' : 'app'}>{!adminRoute && header()}{content}{!adminRoute && footer()}{bookingModal()}{informationModal()}{cartNotice && <div className="toast" role="status">{cartNotice}<button onClick={() => setCartNotice('')}>×</button></div>}</div>
+  return <div className={adminRoute ? 'app app-admin' : 'app'}>{!adminRoute && header()}{content}{!adminRoute && footer()}{!adminRoute && mobileBottomNav()}{bookingModal()}{informationModal()}{cartNotice && <div className="toast" role="status">{cartNotice}<button onClick={() => setCartNotice('')}>×</button></div>}</div>
 }
 
 export default App

@@ -97,14 +97,14 @@ Edit `src/data/businessConfig.ts`:
 ```ts
 const businessConfig = {
   name: 'Tuntuni Electronics',
-  whatsappNumber: '', // digits only, international country code included
+  whatsappNumber: '918820521007', // digits only, country code included
   email: '',
   address: '',
   // ...
 }
 ```
 
-Set `whatsappNumber` to the business number as digits only (for example, include country code but omit `+`, spaces, and punctuation). No contact number is preconfigured. Booking, product questions, and custom solution links are disabled until a number is supplied. Business name, email, address, social links and hours also belong here. Rebuild and deploy after changing the file.
+Set `whatsappNumber` to the business number as digits only (include the country code, omitting `+`, spaces, and punctuation). The current configured number uses India's `91` country code. Booking, product questions, and custom solution messages use this value. Business name, email, address, social links and hours also belong here. Rebuild and deploy after changing the file. Confirm that this number is active on WhatsApp.
 
 ## Cart, bookings and custom enquiries
 

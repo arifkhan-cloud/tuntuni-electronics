@@ -3,6 +3,7 @@ import publishedInventory from './data/inventory.json'
 import publishedCategories from './data/categories.json'
 import businessConfig from './data/businessConfig'
 import type { Category, CartLine, Product } from './types/catalog'
+import ProductArtwork from './components/ProductArtwork'
 import {
   CART_KEY, initialCategories, initialInventory, readWorking, writeWorking,
   WORKING_CATEGORIES_KEY, WORKING_INVENTORY_KEY, csvToProducts, downloadFile,
@@ -68,8 +69,10 @@ function App() {
   }, [])
   useEffect(() => writeWorking(CART_KEY, cart), [cart])
 
-  const adminRoute = route.startsWith('/admin')
-  const previewRoute = route === '/preview' || route.startsWith('/preview/product/')
+  const adminRequested = route.startsWith('/admin')
+  const previewRequested = route === '/preview' || route.startsWith('/preview/product/')
+  const adminRoute = adminRequested && import.meta.env.DEV
+  const previewRoute = previewRequested && import.meta.env.DEV
   const publicProducts = previewRoute ? workingProducts : published
   const publicCategories = previewRoute ? workingCategories : publishedCategoryData
   const productPrefix = previewRoute ? '/preview/product/' : '/product/'
@@ -201,7 +204,7 @@ function App() {
       <button className="product-image" onClick={() => navigate(`${previewRoute ? '/preview/product/' : '/product/'}${encodeURIComponent(product.id)}`)} aria-label={`View ${product.name}`}>
         {product.image || sessionImages[product.id]
           ? <img src={sessionImages[product.id] || assetUrl(product.image)} alt={product.name} loading="lazy" />
-          : <span className="image-placeholder"><span>TE</span><small>{product.category}</small></span>}
+          : <ProductArtwork product={product} />}
         {product.featured && <span className="badge badge-featured">Featured</span>}
       </button>
       <div className="product-content">
@@ -211,7 +214,6 @@ function App() {
         <div className="price-line">
           <strong>{product.discountPrice !== null ? money(product.discountPrice) : money(product.price)}</strong>
           {product.discountPrice !== null && product.price !== null && <del>{money(product.price)}</del>}
-          {product.sample && <span className="sample-price-tag">Sample price</span>}
         </div>
         <div className="stock-line"><span className={`stock-dot ${unavailable ? 'off' : product.stockQuantity !== null && product.stockQuantity < 6 ? 'low' : ''}`} />{stockLabel(product)} <span>· MOQ {product.minimumOrderQuantity} {product.unit || 'piece'}{product.minimumOrderQuantity > 1 ? 's' : ''}</span></div>
         <div className="product-actions">
@@ -248,7 +250,7 @@ function App() {
       <div className="footer-brand"><span className="brand-mark">T</span><div><b>{businessConfig.name}</b><p>{businessConfig.description}</p></div></div>
       <div><h4>Explore</h4><a href="#/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a><a href="#/catalog" onClick={(e) => { e.preventDefault(); navigate('/catalog') }}>Product catalog</a><a href="#/automation" onClick={(e) => { e.preventDefault(); navigate('/automation') }}>Custom solutions</a></div>
       <div><h4>Get in touch</h4>{businessConfig.email && <a href={`mailto:${businessConfig.email}`}>{businessConfig.email}</a>}{businessConfig.address && <p>{businessConfig.address}</p>}{businessConfig.openingHours && <p>{businessConfig.openingHours}</p>}{!businessConfig.email && !businessConfig.address && <p>Contact details will be added soon.</p>}</div>
-    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} {businessConfig.name}. Product information is subject to confirmation.</span><button className="text-link" onClick={() => navigate('/admin')}>Inventory workspace</button></div></footer>
+    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} {businessConfig.name}. Product information is subject to confirmation.</span></div></footer>
   }
   function homePage() {
     const featured = publicProducts.filter((product) => product.featured).slice(0, 3)
@@ -472,6 +474,7 @@ function App() {
   }
 
   const content = adminRoute ? adminPage()
+    : adminRequested || (previewRequested && !import.meta.env.DEV) ? <main className="page-main empty-state"><h2>Page not found</h2><p>The inventory workspace is available only in the local development app.</p><button className="button button-primary" onClick={() => navigate('/')}>Return to catalog</button></main>
     : route === '/preview' ? <><div className="preview-banner">LOCAL PREVIEW · This catalog is visible only in this browser. <button className="text-link" onClick={() => navigate('/admin')}>Return to inventory workspace →</button></div>{catalogPage()}</>
     : route === '/catalog' ? catalogPage()
       : route === '/cart' ? cartPage()

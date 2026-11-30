@@ -22,7 +22,7 @@ Open the local URL printed by Vite. Public routes use the URL hash so product pa
 - `#/product/product-id` — product details
 - `#/cart` — local cart
 - `#/automation` — custom automation enquiry
-- `#/admin` — local inventory workspace
+- `#/admin` — inventory workspace (local development only; unavailable in production)
 
 ## Build and preview
 
@@ -47,9 +47,9 @@ Use `null` for an unknown price or quantity; the catalog never invents those val
 
 ## Manage products and categories
 
-Open `#/admin` in a browser. The workspace allows product creation, editing, duplication and deletion; category and subcategory edits; product search and filtering; and image URLs or temporary local image previews.
+Run `npm run dev`, then open `#/admin` in that local development app. The workspace allows product creation, editing, duplication and deletion; category and subcategory edits; product search and filtering; and image URLs or temporary local image previews. The deployed GitHub Pages build does not expose the workspace route or a navigation link to it.
 
-Edits are isolated from the public catalog. Click **Save Working Inventory** to persist changes in that browser's local storage. Browser storage is device- and browser-specific; it does not publish changes or synchronize with visitors.
+Edits are isolated from the public catalog. Click **Save Working Inventory** to persist changes in that browser's local storage. Browser storage is device- and browser-specific; it does not publish changes or synchronize with visitors. Export the updated files and commit them to publish.
 
 Category rename updates products assigned to the old category name. A category containing products cannot be deleted until those products have been reassigned or removed.
 
@@ -88,7 +88,7 @@ An inventory import replaces the current **working** products only after confirm
 7. Commit and push the files to the repository's `main` branch.
 8. GitHub Actions builds and deploys the site. Check the public URL after the workflow completes.
 
-The admin route is not protected: this is a public static application with no authentication. Do not store credentials, private customer information, or secrets in the app or catalog.
+The inventory editor is intentionally excluded from the production user interface and is used from the owner's local development app. This is not online authentication: a static GitHub Pages application cannot securely provide a private, remotely accessible admin. Do not store credentials, private customer information, or secrets in the app or catalog.
 
 ## Configure WhatsApp and business details
 

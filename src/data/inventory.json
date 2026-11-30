@@ -1,7 +1,7 @@
 [
   {
     "id": "sample-smart-switch",
-    "name": "Sample Smart WiFi Switch",
+    "name": "Smart WiFi Switch",
     "sku": "SAMPLE-SW-001",
     "category": "Smart Automation",
     "subcategory": "Smart switches",
@@ -24,7 +24,7 @@
   },
   {
     "id": "sample-led-light",
-    "name": "Sample LED Light",
+    "name": "LED Light",
     "sku": "SAMPLE-LED-001",
     "category": "Electronics",
     "subcategory": "LED lights",
@@ -47,7 +47,7 @@
   },
   {
     "id": "sample-motion-sensor",
-    "name": "Sample Motion Sensor",
+    "name": "Motion Sensor",
     "sku": "SAMPLE-SENSOR-001",
     "category": "Smart Automation",
     "subcategory": "Motion sensors",

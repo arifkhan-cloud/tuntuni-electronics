@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="112" viewBox="0 0 520 112" fill="none">
+  <g transform="translate(8 14)">
+    <path d="M7 39V13h17m31 35v21H39" stroke="#16A79B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="7" cy="39" r="4" fill="#16A79B"/>
+    <circle cx="55" cy="48" r="4" fill="#16A79B"/>
+    <path d="M17 45c7-13 18-21 34-23-6 5-9 10-10 16 6-1 12 0 17 4l-11 3c-3 10-12 17-24 17 5-3 8-7 10-12-5-3-10-4-16-5Z" fill="#102F40"/>
+    <path d="m43 38 16-5-10 13" fill="#16A79B"/>
+    <circle cx="30" cy="48" r="2" fill="#fff"/>
+  </g>
+  <text x="91" y="58" fill="#102F40" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.8">Tuntuni</text>
+  <text x="94" y="84" fill="#507078" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="5.6">ELECTRONICS</text>
+</svg>

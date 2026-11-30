@@ -1,0 +1,20 @@
+[
+  {
+    "id": "electronics",
+    "name": "Electronics",
+    "description": "Components and practical electronics for everyday projects.",
+    "subcategories": ["LED lights", "Switches", "Smart plugs", "Sensors", "Adapters", "Chargers", "Electronic components", "Controllers", "Power supplies"]
+  },
+  {
+    "id": "smart-automation",
+    "name": "Smart Automation",
+    "description": "Connected devices and controls for smarter spaces.",
+    "subcategories": ["Smart switches", "Smart lights", "Motion sensors", "Door sensors", "Temperature sensors", "Smart plugs", "IoT devices", "Automation controllers", "Home automation kits"]
+  },
+  {
+    "id": "custom-solutions",
+    "name": "Custom Solutions",
+    "description": "Tell us what you want to automate and we can discuss a tailored approach.",
+    "subcategories": ["Home automation", "Lighting automation", "Security and sensors", "Industrial automation", "Smart appliances", "Custom IoT solution"]
+  }
+]

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340" fill="none">
+  <g stroke="#0066FF" stroke-linecap="round">
+    <path d="M119 77h34" stroke-width="8"/>
+    <path d="M105 105h42" stroke-width="8"/>
+    <path d="M119 133h34" stroke-width="8"/>
+    <path d="M330 47h-56c-39 0-63 19-63 46 0 23 17 35 48 39l66 8c21 3 31 13 27 29-4 17-20 27-44 27h-91" stroke-width="23" stroke-linecap="square" stroke-linejoin="round"/>
+  </g>
+  <path d="M382 47h56c37 0 56 21 49 51-6 28-29 45-65 45h-30l-18 53h-36l44-149Z" fill="#E31837"/>
+  <path d="M400 72h33c12 0 17 6 15 15-2 10-10 15-23 15h-33l8-30Z" fill="#17212B"/>
+  <text x="300" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="900" font-style="italic" letter-spacing="-2">
+    <tspan fill="#0066FF">Swift</tspan><tspan fill="#E31837"> Pick</tspan>
+  </text>
+  <path d="M120 312h58" stroke="#0066FF" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M422 312h58" stroke="#E31837" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="300" y="319" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing=".2">pick with confidence</text>
+</svg>

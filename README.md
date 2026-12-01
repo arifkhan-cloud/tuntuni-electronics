@@ -1,6 +1,6 @@
-# Tuntuni Electronics
+# Swift Pick
 
-A static React + TypeScript catalog for electronics and smart automation products. Inventory is published from JSON files in the repository. The admin workspace uses browser-local storage and downloads; it does not connect to a backend, database, API, payment service, or authentication provider.
+A static React + TypeScript product catalog for Swift Pick. The brand tagline is “pick with confidence”; product categories include BLDC fans, lithium batteries, power solutions, smart devices and electronic solutions. Inventory is published from JSON files in the repository. The admin workspace uses browser-local storage and downloads; it does not connect to a backend, database, API, payment service, or authentication provider.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ Published products live in `src/data/inventory.json`. Categories and subcategori
 - `features`, `specifications`, `warranty`, `tags`, `featured`
 - `relatedProducts`, `datasheet`, and `deliveryInformation`
 
-Use `null` for an unknown price or quantity; the catalog never invents those values. Availability accepts `available`, `unavailable`, `out-of-stock`, `quote`, or `discontinued`. A blank price or quote availability is displayed as “Request a Quote”. The starter listings currently use illustrative sample prices in INR for preview/testing only; they are marked “Sample price” in the catalog and should be replaced with verified prices before publishing. Replace or remove the sample products before launch.
+Use `null` for an unknown price or quantity; the catalog never invents those values. Availability accepts `available`, `unavailable`, `out-of-stock`, `quote`, or `discontinued`. A blank price or quote availability is displayed as “Request a Quote”. The nine newly added Swift Pick products have illustrative sample prices (clearly labelled in the catalog) and quote availability; confirm their pricing and stock before publishing final details.
 
 ## Manage products and categories
 
@@ -96,10 +96,15 @@ Edit `src/data/businessConfig.ts`:
 
 ```ts
 const businessConfig = {
-  name: 'Tuntuni Electronics',
-  whatsappNumber: '918820521007', // digits only, country code included
-  email: '',
-  address: '',
+  name: 'Swift Pick',
+  tagline: 'pick with confidence',
+  founderName: 'Sk Asif Akhtar',
+  founderRole: 'Founder & Director',
+  phone: '+91 9038767445',
+  whatsappNumber: '919038767445', // digits only, country code included
+  email: 'swiftpick2020@gmail.com',
+  website: 'https://swiftpick.co.in/',
+  address: 'Nandigram, Purba Medinipur, West Bengal - 721631, India',
   // ...
 }
 ```
@@ -119,7 +124,7 @@ Booking, product-information, and automation forms compose a message with the pr
    ```sh
    git init -b main
    git add .
-   git commit -m "Create Tuntuni Electronics catalog"
+   git commit -m "Create Swift Pick catalog"
    git remote add origin https://github.com/OWNER/REPOSITORY.git
    git push -u origin main
    ```
@@ -131,27 +136,6 @@ Booking, product-information, and automation forms compose a message with the pr
 5. Use the URL shown under the repository's Pages settings.
 
 Vite's relative base and hash-based routes support both project and user/organization GitHub Pages URLs. No environment variables, secrets, backend configuration, or paid services are required.
-
-### Connect a Hostinger domain
-
-The project includes `public/CNAME` for `swiftpick.co.in`; Vite copies it into the deployed site. To finish connecting the domain:
-
-1. In Hostinger, open **Domains → swiftpick.co.in → DNS / Nameservers → DNS records**.
-2. Add or update these records. Remove conflicting records for the same host if Hostinger reports a conflict, but keep unrelated email records such as MX records.
-
-   | Type | Name / Host | Points to | TTL |
-   | --- | --- | --- | --- |
-   | A | `@` | `185.199.108.153` | Default |
-   | A | `@` | `185.199.109.153` | Default |
-   | A | `@` | `185.199.110.153` | Default |
-   | A | `@` | `185.199.111.153` | Default |
-   | CNAME | `www` | `arifkhan-cloud.github.io` | Default |
-
-3. In GitHub, open **arifkhan-cloud/tuntuni-electronics → Settings → Pages**. Under **Custom domain**, enter `swiftpick.co.in` and save. This may show as pending while DNS propagates.
-4. Wait for DNS to propagate, then return to **Settings → Pages** and enable **Enforce HTTPS** once GitHub makes it available.
-5. Push the `public/CNAME` change to `main` and wait for the Pages deployment to finish. Check both `https://swiftpick.co.in` and `https://www.swiftpick.co.in`.
-
-DNS changes can take time to propagate. Do not configure a Hostinger website redirect in place of these DNS records; GitHub Pages must receive the domain directly.
 
 ## Test the public site
 

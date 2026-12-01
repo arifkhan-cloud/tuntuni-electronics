@@ -1049,7 +1049,7 @@ body,
 .footer-tagline {
   display: block;
   margin-top: 13px;
-  color: var(--color-page);
+  color: #49C7E9;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -1071,7 +1071,7 @@ body,
 
 .footer-links h4,
 .footer-contact h4 {
-  margin-bottom: 13px;
+  margin-bottom: 8px;
 }
 
 .footer-links button,
@@ -1106,28 +1106,29 @@ body,
 }
 
 .footer-contact a {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  justify-content: initial;
-  column-gap: 14px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 0;
+  line-height: 1.35;
 }
 
 .footer-contact .contact-value {
-  display: block;
+  flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .footer-contact p {
   align-items: flex-start;
   border: 0;
-}
-
-.footer-contact p {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  column-gap: 14px;
-  gap: 14px;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 3px 0;
+  line-height: 1.35;
 }
 
 .footer-contact p span {
@@ -1358,9 +1359,9 @@ body,
   .footer-links button,
   .footer-contact a,
   .footer-contact p {
-    min-height: 42px;
-    padding: 10px 0;
-    font-size: 12px;
+    min-height: 0;
+    padding: 6px 0;
+    font-size: 11px;
   }
 
   .footer-bottom {

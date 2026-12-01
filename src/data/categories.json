@@ -16,5 +16,35 @@
     "name": "Custom Solutions",
     "description": "Tell us what you want to automate and we can discuss a tailored approach.",
     "subcategories": ["Home automation", "Lighting automation", "Security and sensors", "Industrial automation", "Smart appliances", "Custom IoT solution"]
+  },
+  {
+    "id": "bldc-fans",
+    "name": "BLDC Fans",
+    "description": "Fan products for comfortable everyday spaces.",
+    "subcategories": ["AC-DC Fans", "BLDC Fans"]
+  },
+  {
+    "id": "lithium-batteries",
+    "name": "Lithium Batteries",
+    "description": "Lithium battery products and related power options.",
+    "subcategories": ["Lithium Batteries"]
+  },
+  {
+    "id": "power-solutions",
+    "name": "Power Solutions",
+    "description": "Compact backup and power products for daily use.",
+    "subcategories": ["Mini UPS", "Power Backup"]
+  },
+  {
+    "id": "smart-devices",
+    "name": "Smart Devices",
+    "description": "Sensor-led devices for responsive everyday automation.",
+    "subcategories": ["Day Night Sensors", "Motion Sensors"]
+  },
+  {
+    "id": "electronic-solutions",
+    "name": "Electronic Solutions",
+    "description": "Practical electronic devices for home and everyday utility.",
+    "subcategories": ["Automatic Water Pumps"]
   }
 ]

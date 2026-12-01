@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="130" viewBox="0 0 580 130" fill="none">
+  <rect x="1" y="1" width="578" height="128" rx="14" fill="#fff"/>
+  <g transform="translate(7 11)">
+    <path d="M104 9H55C31 9 14 22 14 42c0 17 12 27 35 29l39 4c13 1 19 7 16 17-3 10-12 15-27 15H11" stroke="#0756C9" stroke-width="19" stroke-linecap="square" stroke-linejoin="round"/>
+    <path d="M126 9h43c24 0 37 14 32 34-4 18-20 29-43 29h-26l-18 49H90l35-112Z" fill="#E31828"/>
+    <path d="M140 28h25c9 0 13 4 12 10-1 7-7 11-16 11h-27l6-21Z" fill="#fff"/>
+  </g>
+  <text x="182" y="63" fill="#0756C9" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900" font-style="italic" letter-spacing="-2">Swift</text>
+  <text x="305" y="63" fill="#E31828" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900" font-style="italic" letter-spacing="-2">Pick</text>
+  <path d="M185 78h74m10 0h7m10 0h104" stroke="#D7E0E7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="262" cy="78" r="3" fill="#0756C9"/><circle cx="276" cy="78" r="3" fill="#E31828"/>
+  <text x="185" y="106" fill="#202830" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing=".7">pick with confidence</text>
+</svg>

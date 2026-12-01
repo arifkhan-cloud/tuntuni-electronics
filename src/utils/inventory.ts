@@ -4,9 +4,9 @@ import type { Category, ImportValidation, Product } from '../types/catalog'
 
 export const initialInventory = publishedInventory as Product[]
 export const initialCategories = publishedCategories as Category[]
-export const WORKING_INVENTORY_KEY = 'tuntuni-working-inventory-v1'
-export const WORKING_CATEGORIES_KEY = 'tuntuni-working-categories-v1'
-export const CART_KEY = 'tuntuni-cart-v1'
+export const WORKING_INVENTORY_KEY = 'swift-pick-working-inventory-v1'
+export const WORKING_CATEGORIES_KEY = 'swift-pick-working-categories-v1'
+export const CART_KEY = 'swift-pick-cart-v1'
 
 export function readWorking<T>(key: string, fallback: T): T {
   try {
@@ -172,7 +172,7 @@ export function toCsv(products: Product[]): string {
 }
 
 export function downloadFile(filename: string, content: string, type: string): void {
-  const fileContent = filename === 'tuntuni-inventory-template.csv'
+  const fileContent = filename.endsWith('inventory-template.csv')
     ? content.replaceAll('\\n', '\n')
     : content
   const url = URL.createObjectURL(new Blob([fileContent], { type }))

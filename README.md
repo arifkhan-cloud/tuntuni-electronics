@@ -132,6 +132,27 @@ Booking, product-information, and automation forms compose a message with the pr
 
 Vite's relative base and hash-based routes support both project and user/organization GitHub Pages URLs. No environment variables, secrets, backend configuration, or paid services are required.
 
+### Connect a Hostinger domain
+
+The project includes `public/CNAME` for `swiftpick.co.in`; Vite copies it into the deployed site. To finish connecting the domain:
+
+1. In Hostinger, open **Domains → swiftpick.co.in → DNS / Nameservers → DNS records**.
+2. Add or update these records. Remove conflicting records for the same host if Hostinger reports a conflict, but keep unrelated email records such as MX records.
+
+   | Type | Name / Host | Points to | TTL |
+   | --- | --- | --- | --- |
+   | A | `@` | `185.199.108.153` | Default |
+   | A | `@` | `185.199.109.153` | Default |
+   | A | `@` | `185.199.110.153` | Default |
+   | A | `@` | `185.199.111.153` | Default |
+   | CNAME | `www` | `arifkhan-cloud.github.io` | Default |
+
+3. In GitHub, open **arifkhan-cloud/tuntuni-electronics → Settings → Pages**. Under **Custom domain**, enter `swiftpick.co.in` and save. This may show as pending while DNS propagates.
+4. Wait for DNS to propagate, then return to **Settings → Pages** and enable **Enforce HTTPS** once GitHub makes it available.
+5. Push the `public/CNAME` change to `main` and wait for the Pages deployment to finish. Check both `https://swiftpick.co.in` and `https://www.swiftpick.co.in`.
+
+DNS changes can take time to propagate. Do not configure a Hostinger website redirect in place of these DNS records; GitHub Pages must receive the domain directly.
+
 ## Test the public site
 
 Run the production build locally and serve the output with Vite's preview:
